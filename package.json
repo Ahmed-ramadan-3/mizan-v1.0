@@ -1,0 +1,16 @@
+{
+  "name": "mizan-accounting-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mizan — الميزان: deterministic, rule-based Arabic accounting engine (domain core).",
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit",
+    "build": "tsc -p .",
+    "test": "tsc -p . && node --test \"dist/tests/*.test.js\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
