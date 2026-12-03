@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Mizan — الميزان: deterministic, rule-based Arabic accounting engine (domain core).",
   "scripts": {
+    "build:web": "tsc -p tsconfig.web.json",
     "typecheck": "tsc -p . --noEmit",
     "build": "tsc -p .",
     "test": "tsc -p . && node --test \"dist/tests/*.test.js\""
