@@ -96,3 +96,23 @@ export function reverseEntry(ws, id, date, newId) {
     };
 }
 export const postedEntries = (ws) => ws.entries.filter((e) => e.status === "posted");
+/** Bulk removal: drafts are deleted; posted entries are REVERSED (history is never destroyed). */
+export function bulkRemove(ws, ids, date, newId) {
+    let cur = ws, deleted = 0, reversed = 0;
+    const skipped = [];
+    for (const id of ids) {
+        const e = cur.entries.find((x) => x.id === id);
+        if (!e) {
+            skipped.push(id);
+            continue;
+        }
+        const r = e.status === "draft" ? deleteDraft(cur, id) : reverseEntry(cur, id, date, newId());
+        if (r.ok) {
+            cur = r.value;
+            e.status === "draft" ? deleted++ : reversed++;
+        }
+        else
+            skipped.push(id);
+    }
+    return { ws: cur, deleted, reversed, skipped };
+}

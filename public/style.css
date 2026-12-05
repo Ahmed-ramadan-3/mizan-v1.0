@@ -26,3 +26,13 @@ td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
 @media(max-width:800px){.app{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:.3rem}nav h1{width:100%}nav button{width:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{nav,header.top,.noprint{display:none!important}.app{display:block}body{background:#fff;color:#000}.card{box-shadow:none;border-color:#999;background:#fff}th{background:#eee}}
+table.book{min-width:480px}table.book th{text-align:center}
+tbody.entry{border-bottom:3px solid var(--bd)}tbody.entry td{border-top:0;border-bottom:0}tbody.entry tr:first-child td{border-top:1px solid var(--bd)}
+tbody.entry tr.acts td{border-bottom:1px solid var(--bd)}
+.ind{display:inline-block;padding-inline-start:1.6rem}.ind2{display:inline-block;padding-inline-start:3rem}.cen{text-align:center}
+.badge{font-size:.78rem;border:1px solid currentColor;border-radius:8px;padding:0 .4rem;margin-inline-start:.3rem}
+table.t td:nth-child(3){border-inline-start:3px solid var(--tx)}table.t th{border-bottom:2px solid var(--tx)}
+tr.tot td{border-top:2px solid var(--tx);border-bottom:3px double var(--tx);font-weight:700}
+tr.hl td{background:rgba(255,207,112,.22)}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;max-width:420px;direction:ltr}.keys button{padding:.7rem 0}
+.disp{width:100%;max-width:420px;font-size:1.5rem;text-align:left;direction:ltr}

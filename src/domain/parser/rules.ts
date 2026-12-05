@@ -4,7 +4,7 @@ export type Method = "cash" | "bank" | "credit" | "cheque";
 
 /** Explicit, editable dictionaries (matched on normalized text; substring match). */
 export const METHOD_WORDS: Record<Method, readonly string[]> = {
-  cash: ["نقد", "كاش"],
+  cash: ["نقد", "كاش", "خزينه"],
   bank: ["بنك", "حواله", "تحويل", "مصرف"],
   credit: ["على الحساب", "اجل", "بالاجل", "آجل"],
   cheque: ["شيك"],
@@ -69,14 +69,16 @@ export function settlementOptions(flow: Flow, methods: readonly Method[], credit
   if (methods.length === 0) return { ask: "لم يتضح أسلوب السداد/التحصيل: نقدًا أم بنك أم شيك أم على الحساب؟" };
   if (methods.length > 1) return { ask: "ذُكرت أكثر من طريقة سداد/تحصيل؛ حدّد الطريقة المقصودة." };
   const m = methods[0] as Method;
-  if (m === "cash") return { opts: [{ code: "1101", label: "نقدًا (الصندوق)" }] };
+  if (m === "cash") return { opts: [{ code: "1101", label: "نقدًا (الخزينة)" }] };
   if (m === "bank") return { opts: [{ code: "1102", label: "عن طريق البنك" }] };
   if (m === "credit")
     return creditCode ? { opts: [{ code: creditCode, label: "على الحساب" }] }
       : { ask: "هذه العملية لا تقبل التسوية على الحساب؛ حدّد النقدية أو البنك." };
+  // Textbook (pp.107-110): a RECEIVED cheque is deposited in the bank, kept in the treasury, or sent for collection.
+  // A cheque ISSUED by the firm is credited to the bank (p.66).
   return flow === "in"
-    ? { opts: [{ code: "1102", label: "شيك تم إيداعه بحساب البنك" }, { code: "1103", label: "شيك مستلم ولم يُودع بعد (شيكات تحت التحصيل)" }] }
-    : { opts: [{ code: "1102", label: "شيك مسحوب على حساب الشركة بالبنك" }, { code: "2102", label: "شيك آجل (أوراق دفع)" }] };
+    ? { opts: [{ code: "1102", label: "شيك أُودع فورًا بالبنك (ص107)" }, { code: "1101", label: "شيك محتفظ به بالخزينة (ص109)" }, { code: "1103", label: "شيك أُرسل للبنك للتحصيل — شيكات برسم التحصيل (ص108-109)" }] }
+    : { opts: [{ code: "1102", label: "شيك مسحوب على حساب الشركة بالبنك (ص66)" }] };
 }
 
 export type { Money };

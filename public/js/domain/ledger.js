@@ -1,5 +1,10 @@
 import { add } from "./money.js";
 import { postedEntries } from "./journal.js";
+function counterpartLabel(ws, lines, side) {
+    const names = [...new Set(lines.filter((x) => x.side !== side).map((x) => ws.accounts.find((a) => a.code === x.accountCode)?.nameAr ?? x.accountCode))];
+    const prefix = side === "debit" ? "إلى" : "من";
+    return names.length === 1 ? `${prefix} حـ/ ${names[0]}` : `${prefix} مذكورين`;
+}
 function toBalance(net, normal) {
     if (net > 0)
         return { amount: net, side: "debit" };
@@ -21,7 +26,7 @@ export function ledgerFor(ws, code, from, to) {
             if (from && e.date < from)
                 openingNet = add(openingNet, signed);
             else if (!to || e.date <= to)
-                raw.push({ date: e.date, entryId: e.id, entryNumber: e.number ?? 0, narration: e.narration,
+                raw.push({ date: e.date, entryId: e.id, entryNumber: e.number ?? 0, narration: e.narration, counterpart: counterpartLabel(ws, e.lines, l.side),
                     debit: l.side === "debit" ? l.amount : 0, credit: l.side === "credit" ? l.amount : 0 });
         }
     }
@@ -74,4 +79,18 @@ export function reconcile(ws, to) {
     }
     return { journalDebit: jd, journalCredit: jc, ledgerDebit: ld, ledgerCredit: lc,
         ok: jd === jc && ld === jd && lc === jc && trialBalance(ws, to, true).balanced };
+}
+/** Textbook p.85 «ميزان المراجعة بالمجاميع والأرصدة»: movement totals AND balances, both derived from the ledger. */
+export function trialBalanceFull(ws, to, includeZero = false) {
+    const rows = [];
+    for (const acc of ws.accounts) {
+        const led = ledgerFor(ws, acc.code, undefined, to);
+        if (!led || (led.periodDebit === 0 && led.periodCredit === 0 && !includeZero))
+            continue;
+        rows.push({ code: acc.code, nameAr: acc.nameAr, totalDebit: led.periodDebit, totalCredit: led.periodCredit,
+            balDebit: led.closing.side === "debit" ? led.closing.amount : 0, balCredit: led.closing.side === "credit" ? led.closing.amount : 0 });
+    }
+    const t = (f) => rows.reduce((x, r) => add(x, f(r)), 0);
+    const a = t((r) => r.totalDebit), b = t((r) => r.totalCredit), c = t((r) => r.balDebit), d = t((r) => r.balCredit);
+    return { rows, sumTotalDebit: a, sumTotalCredit: b, sumBalDebit: c, sumBalCredit: d, balanced: a === b && c === d };
 }

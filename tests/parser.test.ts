@@ -66,11 +66,12 @@ test("sales, collection, supplier payment, expense", () => {
 test("ambiguity: cheque requires the user to choose (never assumed cash)", () => {
   const r = parseTransaction("في 9/1 حصلت الشركة من العميل شيك بمبلغ 6,000 جنيه", ctx);
   assert.equal(r.status, "ambiguous");
-  assert.equal(r.status === "ambiguous" && r.candidates.length, 2);
+  assert.equal(r.status === "ambiguous" && r.candidates.length, 3);
   const codes = r.status === "ambiguous" ? r.candidates.map(dc) : [];
-  assert.deepEqual(codes, ["d:1102,c:1201", "d:1103,c:1201"]);
-  const out = parseTransaction("في 9/1 دفعت الشركة إيجار 1,000 جنيه بشيك", ctx);
-  assert.equal(out.status, "ambiguous");
+  // textbook pp.107-110: deposited in bank / kept in treasury / sent for collection
+  assert.deepEqual(codes, ["d:1102,c:1201", "d:1101,c:1201", "d:1103,c:1201"]);
+  // textbook p.66: a cheque ISSUED by the firm is credited to the bank — no ambiguity
+  assert.equal(dc(ok(parseTransaction("في 9/1 دفعت الشركة إيجار 1,000 جنيه بشيك", ctx))), "d:5201,c:1102");
 });
 
 test("ambiguity: two rules match → candidates, user chooses", () => {

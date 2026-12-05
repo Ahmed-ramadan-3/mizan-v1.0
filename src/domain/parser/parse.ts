@@ -2,6 +2,8 @@ import type { Account } from "../accounts.js";
 import { makeIsoDate } from "../dates.js";
 import type { DraftInput, JournalLine } from "../journal.js";
 import { type Money, parseMoney } from "../money.js";
+import { explainLine } from "../explain.js";
+import type { CustomRule } from "../bookRules.js";
 import { findWords, normalizeArabic } from "./normalize.js";
 import { METHOD_WORDS, type Method, RULES, type RuleDef, UNSUPPORTED_WORDS, settlementOptions } from "./rules.js";
 
@@ -10,6 +12,7 @@ export interface ParseContext {
   fiscalYear?: number;          // required when the text gives a date without a year
   currency?: string;
   inventory?: "periodic" | "perpetual";
+  disabledRules?: readonly string[]; // parser rule ids disabled for this operation
 }
 
 export interface Proposal {
@@ -36,11 +39,7 @@ const DATE_RE = /(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}))?/;
 const AMOUNT_RE = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
 const PARTY_RE = /(?<![\u0621-\u064A])(?:شركة|شركه|السيد|الأستاذ|الاستاذ|مؤسسة|مؤسسه)\s+[\u0621-\u064A]+/;
 
-function explain(acc: Account, side: "debit" | "credit"): string {
-  const inc = acc.normal === side;
-  const nat = acc.normal === "debit" ? "مدين" : "دائن";
-  return `${side === "debit" ? "من" : "إلى"} حـ/ ${acc.nameAr}: ${inc ? "زيادة" : "نقص"} في رصيد الحساب (طبيعته ${nat}) فيُسجَّل ${side === "debit" ? "مدينًا" : "دائنًا"}.`;
-}
+function explain(acc: Account, side: "debit" | "credit"): string { return explainLine(acc, side).text; }
 
 export function parseTransaction(text: string, ctx: ParseContext): ParseResult {
   const norm = normalizeArabic(text);
@@ -77,7 +76,7 @@ export function parseTransaction(text: string, ctx: ParseContext): ParseResult {
   }
 
   // rules
-  const matched = RULES.filter((r) =>
+  const matched = RULES.filter((r) => !(ctx.disabledRules ?? []).includes(r.id)).filter((r) =>
     r.all.every((g) => findWords(norm, g).length > 0) && !(r.not && findWords(norm, r.not).length > 0));
   if (matched.length === 0)
     return { status: "unsupported", reason: "لا توجد قاعدة مطابقة لهذا الوصف. يمكنك إنشاء القيد يدويًا." };
@@ -148,5 +147,33 @@ function buildRule(rule: RuleDef, b: BuildIn): { proposals: Proposal[] } | { ask
 
 /** Converts an approved proposal into a draft (posting is a separate, explicit step). */
 export function proposalToDraft(p: Proposal, id: string, originalText: string): DraftInput {
-  return { id, date: p.date, narration: p.ruleLabel, lines: p.lines, originalText };
+  return { id, date: p.date, narration: p.ruleLabel, lines: p.lines, originalText, ruleId: p.ruleId };
+}
+
+/**
+ * User-defined rule (NOT from the textbook). Same date/amount safety as built-in rules; always flagged in warnings.
+ * The lines are exactly the user's chosen accounts — nothing is inferred beyond keyword match.
+ */
+export function parseCustomRule(text: string, rule: CustomRule, ctx: ParseContext): ParseResult {
+  const norm = normalizeArabic(text);
+  const questions: string[] = [];
+  let date: string | null = null, rest = norm;
+  const dm = DATE_RE.exec(norm);
+  if (dm) {
+    rest = norm.replace(dm[0], " ");
+    const year = dm[3] ? Number(dm[3]) : ctx.fiscalYear;
+    if (year === undefined) questions.push("التاريخ بدون سنة: حدّد السنة."); else { date = makeIsoDate(year, Number(dm[2]), Number(dm[1])); if (!date) questions.push(`التاريخ ${dm[0]} غير صالح.`); }
+  } else questions.push("لم أجد تاريخًا بصيغة يوم/شهر.");
+  const nums = rest.match(AMOUNT_RE) ?? [];
+  let amount: Money | null = null;
+  if (nums.length !== 1) questions.push(nums.length ? `وُجد أكثر من رقم (${nums.join("، ")}).` : "لم أجد مبلغًا."); else { amount = parseMoney(nums[0] as string); if (!amount) questions.push("المبلغ غير صالح."); }
+  if (questions.length || !date || !amount) return { status: "needs_clarification", questions };
+  const find = (c: string): Account | undefined => ctx.accounts.find((a) => a.code === c && a.active);
+  const d = find(rule.debitCode), c = find(rule.creditCode);
+  if (!d || !c) return { status: "needs_clarification", questions: ["حساب في القاعدة المخصصة غير موجود أو غير نشط."] };
+  return { status: "ok", proposal: { interpretation: "rule-based", ruleId: `custom:${rule.id}`, ruleLabel: `${rule.name} (قاعدة مخصصة v${rule.version})`, date, amount,
+    currency: ctx.currency ?? "EGP", method: null,
+    lines: [{ accountCode: d.code, side: "debit", amount }, { accountCode: c.code, side: "credit", amount }],
+    explanations: [explainLine(d, "debit").text, explainLine(c, "credit").text], matchedPhrases: findWords(norm, rule.keywords),
+    warnings: ["قاعدة وضعها المستخدم وليست من الكتاب — راجع الحسابات قبل الاعتماد."], policyNote: rule.note || "قاعدة مخصصة" } };
 }

@@ -14,14 +14,14 @@ const a = (code: string, nameAr: string, type: AccountType, normal: Side): Accou
 
 /** EDITABLE educational starter chart (Egyptian teaching context) — not a universal chart. */
 export const STARTER_CHART: readonly Account[] = [
-  a("1101", "الصندوق", "asset", "debit"),
+  a("1101", "الخزينة", "asset", "debit"),
   a("1102", "البنك", "asset", "debit"),
-  a("1103", "شيكات تحت التحصيل", "asset", "debit"),
+  a("1103", "شيكات برسم التحصيل", "asset", "debit"),
   a("1201", "العملاء", "asset", "debit"),
   a("1301", "المخزون", "asset", "debit"),
   a("1401", "المعدات", "asset", "debit"),
   a("1402", "مجمع إهلاك المعدات", "asset", "credit"),
-  a("2101", "الموردين", "liability", "credit"),
+  a("2101", "الدائنون", "liability", "credit"),
   a("2102", "أوراق الدفع", "liability", "credit"),
   a("2103", "مصروفات مستحقة", "liability", "credit"),
   a("2201", "القروض", "liability", "credit"),

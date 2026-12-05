@@ -6,3 +6,8 @@ export * from "./ledger.js";
 export * from "./discounts.js";
 export * from "./parser/normalize.js";
 export * from "./parser/parse.js";
+export * from "./operations.js";
+export * from "./bookRules.js";
+export * from "./explain.js";
+export * from "./calc.js";
+export * from "./parser/rules.js";

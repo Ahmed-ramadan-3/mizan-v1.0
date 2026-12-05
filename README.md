@@ -1,39 +1,26 @@
-# Mizan — الميزان (accounting engine core)
+# الميزان — Mizan v2.0
 
-Deterministic, offline, rule-based Arabic accounting engine. No AI, no network, no backend.
-Domain core (27 tests) + a dependency-free static web UI (TypeScript → plain JS, RTL Arabic). The UI was type-checked but could NOT be run in a browser in the build sandbox — see VERIFICATION.md.
+تطبيق محاسبي تعليمي يعمل بالكامل في المتصفح (بدون خادم). يعتمد على قواعد صريحة قابلة للفحص (ليس ذكاءً اصطناعيًا) ومربوط بالمرجع:
+**`1537091544.pdf` — أساسيات المحاسبة المالية (2026)**، وهو موجود في جذر المشروع وفي `public/` بنفس الاسم دون أي تعديل.
 
-## Run
+## التشغيل
 ```bash
-npm install && npm run build:web   # compiles the UI into public/ (already compiled in this zip)
-cd public && python3 -m http.server 8080   # then open http://localhost:8080
+cd public && python3 -m http.server 8080     # ثم افتح http://localhost:8080  (الكود المترجَم موجود مسبقًا في public/js)
+npm install && npm run build:web              # لإعادة بناء الواجهة من src/
+npm test                                      # 39 اختبار للنواة
+npm run test:e2e                              # اختبار المتصفح (Playwright) — يتطلب تثبيت playwright
 ```
-Deploy: any static host; Vercel uses vercel.json (output dir `public`).
+النشر: أي استضافة ثابتة؛ `vercel.json` يستخدم المجلد `public`.
 
-Core checks:
-```bash
-npm install        # typescript + @types/node
-npm run typecheck  # strict TypeScript
-npm test           # compiles, then runs node:test (27 tests)
-```
+## ما الجديد في v2
+- **العمليات**: كل عملية (مثل «شركة النور») مساحة مستقلة كليًا: يومية، أستاذ، ميزان، قواعد، سجل حاسبة، ملاحظات. إنشاء/فتح/إغلاق/أرشفة/حذف/تصدير/استيراد.
+- **ترحيل بيانات v1**: تلقائيًا إلى «العملية 1» بدون فقد، ومفتاح التخزين القديم لا يُحذف أبدًا (إمكانية الرجوع).
+- **دفتر اليومية** بتنسيق الكتاب (منه | له | البيان | التاريخ، «من مذكورين/إلى مذكورين»)، زر «تحليل القيد في دفتر الأستاذ»، تحديد متعدد، حذف/عكس جماعي بنسخة احتياطية وتراجع.
+- **دفتر الأستاذ** بشكل T حسب ص70/ص74 (المدين يمينًا بعبارة «إلى حـ/»، رصيد مرحل/منقول).
+- **ميزان المراجعة** بالشكلين: بالأرصدة (ص86) وبالمجاميع والأرصدة (ص85).
+- **قواعد المحاسبة** مع المصدر (اسم الملف + رقم الصفحة + القسم) ودرجة التحقق، وقواعد مخصصة بإصدارات وكشف تعارض واستيراد/تصدير.
+- **المساعد المحاسبي**: شرح القيد من نفس المحرك مع مراجع الكتاب + بحث + ملاحظات.
+- **الحاسبة**: مُقيِّم تعبيرات آمن (بدون eval) + ذاكرة + سجل لكل عملية + 11 أداة محاسبية تعرض المعادلة والافتراضات.
 
-## Layout
-- `src/domain/money.ts` integer piastres, explicit half-up rounding
-- `src/domain/dates.ts` ISO date validation
-- `src/domain/accounts.ts` editable starter chart (educational, Egyptian context)
-- `src/domain/journal.ts` validation, drafts, idempotent posting, reversal
-- `src/domain/ledger.ts` ledger, T-account balancing, trial balance, reconciliation
-- `src/domain/discounts.ts` trade vs cash discount
-- `src/domain/parser/` Arabic normalization, dictionaries/rules (`rules.ts`), parser (`parse.ts`)
-- `mizan.config.ts` product name in one place
-
-## UI sections
-Overview, Transaction analyzer (review → edit → draft/post), Journal (search, filter, reverse, CSV, print),
-Ledger (T-account, running balance), Trial balance, Chart of accounts, Financial statements, Calculator,
-Backup/Import (validated, auto-downloads current data first), Help. Data: IndexedDB, local only.
-
-## Known limitations (not implemented)
-React/Vite (replaced by plain TS), true PDF files (print → "Save as PDF" instead), invoice forms for
-sales/purchases with discounts/returns/tax in the analyzer (calculator + domain functions only),
-loans, depreciation, period-end closing entries, Arabic number words, Playwright E2E, Vercel deploy,
-hierarchical chart tree, a full memory/arithmetic calculator, accessibility audit, real-browser testing.
+الحدود والتعارضات مع الكتاب: `ACCOUNTING_BOOK_NOTES.md`. التهجير: `MIGRATION_NOTES.md`. نتائج الاختبار الفعلية: `TEST_REPORT.md`.
+النسخة الأصلية قبل التعديل: `backup_v1_original/`.

@@ -11,6 +11,7 @@ export interface JournalEntry {
   narration: string;
   lines: JournalLine[];
   status: "draft" | "posted";
+  ruleId?: string;       // parser rule that suggested it (for tutor citations)
   originalText?: string; // the user's original Arabic description is preserved
   reference?: string;
   reversalOf?: string;
@@ -63,7 +64,7 @@ export function validateEntry(e: Pick<JournalEntry, "date" | "lines">, accounts:
 
 export interface DraftInput {
   id: string; date: string; narration: string; lines: JournalLine[];
-  originalText?: string; reference?: string;
+  originalText?: string; reference?: string; ruleId?: string;
 }
 
 /** Drafts never affect ledger/reports (invariant 10). Re-saving a draft replaces it; posted entries are protected. */
@@ -117,3 +118,16 @@ export function reverseEntry(ws: Workspace, id: string, date: string, newId: str
 }
 
 export const postedEntries = (ws: Workspace): JournalEntry[] => ws.entries.filter((e) => e.status === "posted");
+
+/** Bulk removal: drafts are deleted; posted entries are REVERSED (history is never destroyed). */
+export function bulkRemove(ws: Workspace, ids: readonly string[], date: string, newId: () => string): { ws: Workspace; deleted: number; reversed: number; skipped: string[] } {
+  let cur = ws, deleted = 0, reversed = 0;
+  const skipped: string[] = [];
+  for (const id of ids) {
+    const e = cur.entries.find((x) => x.id === id);
+    if (!e) { skipped.push(id); continue; }
+    const r = e.status === "draft" ? deleteDraft(cur, id) : reverseEntry(cur, id, date, newId());
+    if (r.ok) { cur = r.value; e.status === "draft" ? deleted++ : reversed++; } else skipped.push(id);
+  }
+  return { ws: cur, deleted, reversed, skipped };
+}

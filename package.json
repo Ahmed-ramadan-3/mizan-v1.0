@@ -1,6 +1,6 @@
 {
   "name": "mizan-accounting-core",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Mizan — الميزان: deterministic, rule-based Arabic accounting engine (domain core).",
@@ -8,7 +8,9 @@
     "build:web": "tsc -p tsconfig.web.json",
     "typecheck": "tsc -p . --noEmit",
     "build": "tsc -p .",
-    "test": "tsc -p . && node --test \"dist/tests/*.test.js\""
+    "test": "tsc -p . && node --test \"dist/tests/*.test.js\"",
+    "test:e2e": "node e2e/browser-smoke.cjs",
+    "build:all": "tsc -p tsconfig.web.json && tsc -p ."
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

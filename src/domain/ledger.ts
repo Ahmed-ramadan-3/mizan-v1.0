@@ -7,6 +7,8 @@ export interface Balance { amount: Money; side: Side }
 export interface LedgerLine {
   date: string; entryId: string; entryNumber: number; narration: string;
   debit: Money; credit: Money; balance: Balance;
+  /** Book convention (p.74): debit side reads «إلى حـ/ X», credit side «من حـ/ Y»; several accounts → «مذكورين». */
+  counterpart: string;
 }
 
 export interface LedgerAccount {
@@ -18,6 +20,12 @@ export interface LedgerAccount {
   closing: Balance;
   /** T-account balancing: both sides total the same; the carried-down figure sits on the lighter side. */
   tAccount: { debitTotal: Money; creditTotal: Money; carriedDown: Balance };
+}
+
+function counterpartLabel(ws: Workspace, lines: readonly { accountCode: string; side: Side }[], side: Side): string {
+  const names = [...new Set(lines.filter((x) => x.side !== side).map((x) => ws.accounts.find((a) => a.code === x.accountCode)?.nameAr ?? x.accountCode))];
+  const prefix = side === "debit" ? "إلى" : "من";
+  return names.length === 1 ? `${prefix} حـ/ ${names[0]}` : `${prefix} مذكورين`;
 }
 
 function toBalance(net: Money, normal: Side): Balance {
@@ -38,7 +46,7 @@ export function ledgerFor(ws: Workspace, code: string, from?: string, to?: strin
       const signed = l.side === "debit" ? l.amount : -l.amount;
       if (from && e.date < from) openingNet = add(openingNet, signed);
       else if (!to || e.date <= to)
-        raw.push({ date: e.date, entryId: e.id, entryNumber: e.number ?? 0, narration: e.narration,
+        raw.push({ date: e.date, entryId: e.id, entryNumber: e.number ?? 0, narration: e.narration, counterpart: counterpartLabel(ws, e.lines, l.side),
           debit: l.side === "debit" ? l.amount : 0, credit: l.side === "credit" ? l.amount : 0 });
     }
   }
@@ -90,4 +98,23 @@ export function reconcile(ws: Workspace, to?: string): { journalDebit: Money; jo
   }
   return { journalDebit: jd, journalCredit: jc, ledgerDebit: ld, ledgerCredit: lc,
     ok: jd === jc && ld === jd && lc === jc && trialBalance(ws, to, true).balanced };
+}
+
+export interface FullTrialRow { code: string; nameAr: string; totalDebit: Money; totalCredit: Money; balDebit: Money; balCredit: Money }
+export interface FullTrialBalance {
+  rows: FullTrialRow[]; sumTotalDebit: Money; sumTotalCredit: Money; sumBalDebit: Money; sumBalCredit: Money; balanced: boolean;
+}
+
+/** Textbook p.85 «ميزان المراجعة بالمجاميع والأرصدة»: movement totals AND balances, both derived from the ledger. */
+export function trialBalanceFull(ws: Workspace, to?: string, includeZero = false): FullTrialBalance {
+  const rows: FullTrialRow[] = [];
+  for (const acc of ws.accounts) {
+    const led = ledgerFor(ws, acc.code, undefined, to);
+    if (!led || (led.periodDebit === 0 && led.periodCredit === 0 && !includeZero)) continue;
+    rows.push({ code: acc.code, nameAr: acc.nameAr, totalDebit: led.periodDebit, totalCredit: led.periodCredit,
+      balDebit: led.closing.side === "debit" ? led.closing.amount : 0, balCredit: led.closing.side === "credit" ? led.closing.amount : 0 });
+  }
+  const t = (f: (r: FullTrialRow) => Money): Money => rows.reduce((x, r) => add(x, f(r)), 0);
+  const a = t((r) => r.totalDebit), b = t((r) => r.totalCredit), c = t((r) => r.balDebit), d = t((r) => r.balCredit);
+  return { rows, sumTotalDebit: a, sumTotalCredit: b, sumBalDebit: c, sumBalCredit: d, balanced: a === b && c === d };
 }

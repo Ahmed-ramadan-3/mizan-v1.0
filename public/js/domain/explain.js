@@ -1,0 +1,33 @@
+import { BOOK_RULES, PARSER_RULE_SOURCES } from "./bookRules.js";
+import { sum } from "./money.js";
+const TYPE_AR = { asset: "أصل", liability: "خصم (التزام)", equity: "حقوق ملكية", revenue: "إيراد", expense: "مصروف" };
+/** Single source of truth for "why debit / why credit" — used by the parser AND the tutor. */
+export function explainLine(acc, side) {
+    const inc = acc.normal === side;
+    const sideAr = side === "debit" ? "مدينًا" : "دائنًا";
+    const nat = acc.normal === "debit" ? "مدين" : "دائن";
+    return { accountCode: acc.code, accountName: acc.nameAr, side, effect: inc ? "increase" : "decrease", ruleId: "debit-credit-rules",
+        text: `${side === "debit" ? "من" : "إلى"} حـ/ ${acc.nameAr}: ${TYPE_AR[acc.type]} طبيعته ${nat}، ${inc ? "زاد" : "نقص"} فيُسجَّل ${sideAr}.` };
+}
+export function explainEntry(accounts, e) {
+    const lines = [];
+    const unresolved = [];
+    for (const l of e.lines) {
+        const acc = accounts.find((a) => a.code === l.accountCode);
+        if (acc)
+            lines.push(explainLine(acc, l.side));
+        else
+            unresolved.push(`الحساب ${l.accountCode} غير موجود في الدليل`);
+    }
+    const d = sum(e.lines.filter((l) => l.side === "debit").map((l) => l.amount)), c = sum(e.lines.filter((l) => l.side === "credit").map((l) => l.amount));
+    const checks = [d === c ? "مجموع «منه» = مجموع «له» → القيد متوازن." : "مجموع «منه» لا يساوي مجموع «له» → راجع القيد قبل الترحيل."];
+    if (e.lines.filter((l) => l.side === "debit").length > 1)
+        checks.push("الطرف المدين متعدد → يُكتب «من مذكورين» (ص66).");
+    if (e.lines.filter((l) => l.side === "credit").length > 1)
+        checks.push("الطرف الدائن متعدد → يُكتب «إلى مذكورين» (ص66).");
+    const ids = new Set(["journal-layout", "debit-credit-rules", ...(e.ruleId ? PARSER_RULE_SOURCES[e.ruleId] ?? [] : [])]);
+    const sources = BOOK_RULES.filter((r) => ids.has(r.id)).flatMap((r) => r.sources);
+    if (!e.ruleId)
+        unresolved.push("القيد لم يُنشأ من قاعدة آلية؛ الشرح مبني على قواعد المدين والدائن العامة فقط.");
+    return { lines, checks, sources, unresolved };
+}

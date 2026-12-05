@@ -1,28 +1,21 @@
-# Supported rules (rule-based interpretation — not AI, not advice)
+# القواعد المطبَّقة في المحلل (تفسير قائم على قواعد — ليس ذكاءً اصطناعيًا)
+منه = مدين، له = دائن. المبالغ أعداد صحيحة بالقروش. المرجع لكل قاعدة: `1537091544.pdf` (انظر شاشة «قواعد المحاسبة» داخل التطبيق لقائمة الصفحات).
 
-Journal convention: Dr = منه (مدين), Cr = له (دائن). Money in integer piastres; rounding = half-up, only in `applyRate`.
-
-| Rule | Debit | Credit |
+| القاعدة | منه | له |
 |---|---|---|
-| Capital (cash / bank) | Cash 1101 / Bank 1102 | Capital 3101 |
-| Cash deposited to bank | Bank 1102 | Cash 1101 |
-| Cash withdrawn from bank | Cash 1101 | Bank 1102 |
-| Purchase (periodic) | Purchases 5101 | Cash / Bank / Suppliers 2101 |
-| Purchase (perpetual) | Inventory 1301 | same |
-| Sale (periodic) | Cash / Bank / Customers 1201 | Sales 4101 |
-| Sale (perpetual) | needs cost of goods sold → asks user | |
-| Customer collection | Cash / Bank | Customers 1201 |
-| Supplier payment | Suppliers 2101 | Cash / Bank |
-| Rent 5201, salaries 5202, utilities 5203 | expense | Cash / Bank / Accrued 2103 |
+| رأس المال | الخزينة / البنك | رأس المال |
+| إيداع نقدية بالبنك | البنك | الخزينة |
+| سحب من البنك | الخزينة | البنك |
+| شراء (دوري) | المشتريات | الخزينة / البنك / الدائنون |
+| شراء (مستمر) | المخزون | نفسه |
+| بيع (دوري) | الخزينة / البنك / العملاء | المبيعات |
+| بيع (مستمر) | يتطلب تكلفة المبيعات → يسأل المستخدم | |
+| تحصيل من عميل | الخزينة / البنك | العملاء |
+| سداد لدائن | الدائنون | الخزينة / البنك |
+| إيجار / رواتب / مرافق | المصروف | الخزينة / البنك / مصروفات مستحقة |
+| شيك صادر | — | البنك (ص66) |
+| شيك مستلم | يسأل: البنك (ص107) / الخزينة (ص109) / شيكات برسم التحصيل (ص108-109) | |
 
-**Cheques are never treated as cash.** Receipt: user must choose Bank (deposited) or Cheques under collection 1103.
-Payment: Bank (drawn on company account) or Notes payable 2102 (post-dated).
-
-Ambiguity policy: missing date/amount/method, more than one number, >2 decimals, invalid date, multiple matching
-rules, unknown year → clarification or candidate list; never a silent guess. Unsupported (discount, returns, tax,
-loans, depreciation) → explanation + manual entry.
-
-Invariants enforced and tested: ≥2 lines; positive integer amounts; active existing accounts; valid date;
-Dr = Cr; no double posting; reversal traceable; drafts inert; posted entries not editable/deletable;
-journal ⇔ ledger ⇔ trial balance reconcile.
-Not yet covered: policy-driven cash-discount treatment, tax, loans, depreciation, closing entries.
+الغموض (تاريخ/مبلغ/طريقة ناقصة، أكثر من رقم، أكثر من قاعدة، سنة غير محددة) → سؤال أو قائمة تفسيرات، ولا ترحيل قبل اعتماد المستخدم.
+غير مدعوم آليًا (يُشرح للمستخدم ويُنشأ يدويًا): خصم، مردودات، ضريبة، قروض، إهلاك، أوراق تجارية.
+القواعد المخصصة: يضعها المستخدم (ليست من الكتاب) وتُوسَم بذلك؛ تعارضها مع قواعد الكتاب يُكشف ويُسأل المستخدم أيهما يُفضَّل.
