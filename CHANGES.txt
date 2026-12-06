@@ -1,0 +1,23 @@
+ملفات معدّلة (استبدل بها نظيراتها بنفس المسار):
+  • ACCOUNTING_RULES.md
+  • README.md
+  • TEST_REPORT.md
+  • docs/screenshots/splash_desktop.png
+  • docs/screenshots/splash_mobile.png
+  • e2e/splash.cjs
+  • package.json
+  • public/index.html
+  • public/js/ui/app.js
+  • public/js/ui/brand.js
+  • public/js/ui/splash.js
+  • public/splash.css
+  • src/domain/parser/parse.ts
+  • src/ui/app.ts
+  • src/ui/brand.ts
+  • src/ui/splash.ts
+
+ملفات جديدة (أضفها):
+  • docs/screenshots/splash_done.png
+
+بعد النسخ نفّذ:  npm run build:web   (الملفات المترجمة داخل public/js مرفقة أصلًا)
+ثم افتح public عبر سيرفر محلي.

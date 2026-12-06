@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="author" content="Ahmed Ramadan — أحمد رمضان">
-<meta name="description" content="الميزان — Mizan: تطبيق محاسبي تعليمي. صُنع بواسطة أحمد رمضان.">
-<title>الميزان — Mizan | Ahmed Ramadan</title>
+<meta name="author" content="Freelancer _ A7hmed (Ahmed Ramadan)">
+<meta name="description" content="الميزان — Mizan: تطبيق محاسبي تعليمي. By Freelancer _ A7hmed.">
+<title>الميزان — Mizan | Freelancer _ A7hmed</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="splash.css">
 </head>
 <body>
 <div id="splash" role="dialog" aria-modal="true" aria-label="شاشة الترحيب بتطبيق الميزان">
+  <div class="sp-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="sp-coins" aria-hidden="true"></div>
   <div class="sp-card">
     <button id="logo" type="button" aria-label="شعار الميزان — اضغط ليوزن الميزان">
       <svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
@@ -42,10 +44,14 @@
     <div class="sp-en" dir="ltr">MIZAN</div>
     <p class="sp-w">أهلًا بك في الميزان — Welcome</p>
     <p class="sp-sub">منصتك التعليمية لتعلّم المحاسبة المالية خطوة بخطوة</p>
-    <div class="sp-by"><span>صُنع بواسطة <b>أحمد رمضان</b></span><small dir="ltr">Created by Ahmed Ramadan</small></div>
+    <div class="sp-by"><div class="by"><span class="rmark" aria-hidden="true">R</span><span class="by-txt"><span class="handle">Freelancer _ A7hmed</span><small>أحمد رمضان</small></span></div></div>
+    <div class="sp-money">
+      <div class="sp-lab">رأس المال</div>
+      <div class="sp-amt" dir="ltr" aria-hidden="true"><span class="cur">EGP</span><span id="sp-amt">0.00</span></div>
+      <div class="sp-track" id="sp-track" role="progressbar" aria-label="شاشة الترحيب" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="sp-fill"></i><b id="sp-knob"></b></div>
+      <div class="sp-row"><span id="sp-stage">نسجّل أول قيد</span><span id="sp-pct" dir="ltr">0%</span></div>
+    </div>
     <p class="sp-hint" id="sp-hint" aria-live="polite">اضغط على الميزان وجرّب</p>
-    <div class="sp-bar" aria-hidden="true"><i id="sp-fill"></i></div>
-    <p class="sp-cd" id="sp-cd" role="status">يبدأ التطبيق خلال 10 ثوانٍ</p>
     <button id="sp-skip" type="button">تخطّي والدخول الآن</button>
   </div>
 </div>

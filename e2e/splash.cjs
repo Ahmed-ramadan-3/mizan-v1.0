@@ -14,10 +14,17 @@ const { chromium } = require('playwright');
   ok('splash visible on first load', await vis(pg));
   const txt = await pg.evaluate(() => document.getElementById('splash').innerText);
   ok('welcome message present', txt.includes('أهلًا بك في الميزان') && txt.includes('Welcome'));
-  ok('creator identified (AR + EN)', txt.includes('أحمد رمضان') && txt.includes('Created by Ahmed Ramadan'));
+  ok('creator handle "Freelancer _ A7hmed" + R mark', txt.includes('Freelancer _ A7hmed') && (await pg.textContent('#splash .rmark')).trim() === 'R');
+  ok('creator Arabic name kept as subline', txt.includes('أحمد رمضان'));
+  ok('no AI wording anywhere in splash', !/ذكاء|اصطناع|\bAI\b/.test(txt));
   ok('app behind splash is inert', await pg.evaluate(() => document.getElementById('root').inert === true));
-  ok('countdown shown', (await pg.textContent('#sp-cd')).includes('ثوان'));
-  await pg.waitForTimeout(3200); await pg.screenshot({ path: '/tmp/splash_desktop.png' });
+  await pg.waitForTimeout(3300); await pg.screenshot({ path: '/tmp/splash_desktop.png' });
+  const mid = parseFloat((await pg.textContent('#sp-amt')).replace(/,/g, ''));
+  ok(`money counter is growing mid-way (${mid})`, mid > 1000 && mid < 900000);
+  const pct1 = parseInt(await pg.textContent('#sp-pct'));
+  ok(`progress % in sync (${pct1}%)`, pct1 > 5 && pct1 < 90 && Number(await pg.getAttribute('#sp-track', 'aria-valuenow')) === pct1);
+  await pg.waitForTimeout(1500); const mid2 = parseFloat((await pg.textContent('#sp-amt')).replace(/,/g, '')); ok('counter keeps increasing', mid2 > mid);
+  ok('coin particles rise', (await pg.$$eval('#sp-coins .pc', e => e.length)) > 0);
   // interactivity
   const before = await pg.evaluate(() => document.getElementById('logo').style.getPropertyValue('--a'));
   await pg.click('#logo'); await pg.waitForTimeout(150);
@@ -31,12 +38,17 @@ const { chromium } = require('playwright');
   ok('pointer move tilts toward cursor', Math.abs(a2) > 3);
   await pg.focus('#logo'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(120);
   ok('keyboard (Enter) works on logo', (await pg.textContent('#sp-hint')).includes('تثقل'));
+  await pg.waitForFunction(() => document.getElementById('sp-amt').textContent === '1,000,000.00', null, { timeout: 12000 });
+  ok('counter ends at 1,000,000.00 with "balanced" stage', (await pg.textContent('#sp-stage')).includes('متوازن') && (await pg.textContent('#sp-pct')) === '100%');
+  await pg.screenshot({ path: '/tmp/splash_done.png' });
   // wait for auto end
   await pg.waitForFunction(() => document.getElementById('splash').hidden, null, { timeout: 12000 });
   const secs = (Date.now() - t0) / 1000;
   ok(`auto-closes at ~10 s (measured ${secs.toFixed(1)} s)`, secs >= 9.6 && secs <= 11.8);
   ok('app interactive after splash', await pg.evaluate(() => document.getElementById('root').inert === false));
-  ok('creator credit in app sidebar', (await pg.textContent('nav .credit')).includes('أحمد رمضان'));
+  ok('creator handle + R in app sidebar', (await pg.textContent('nav .credit')).includes('Freelancer _ A7hmed') && (await pg.textContent('nav .credit .rmark')).trim() === 'R');
+  ok('"جاهز" status removed from header', !(await pg.textContent('header.top')).includes('جاهز'));
+  ok('no AI wording in app pages', await pg.evaluate(async () => { const bad = /ذكاء|اصطناع/; for (const i of [0, 2, 12]) { document.querySelectorAll('nav button')[i].click(); await new Promise(r => setTimeout(r, 50)); if (bad.test(document.body.innerText)) return false; } return true; }));
   ok('logo in nav', await pg.evaluate(() => !!document.querySelector('nav .brand img[src="logo.svg"]')));
   // 2) reload same session → not shown again
   await pg.reload({ waitUntil: 'load' }); ok('not repeated in same session', !(await vis(pg)));
@@ -50,7 +62,7 @@ const { chromium } = require('playwright');
   // 4) mobile layout + no overflow
   pg = await mk({ viewport: { width: 380, height: 700 } }); await pg.goto('http://localhost:8766/', { waitUntil: 'load' }); await pg.waitForTimeout(3200);
   ok('mobile: no horizontal overflow', !(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
-  ok('mobile: skip button within viewport (scrollable)', await pg.evaluate(() => { const r = document.getElementById('sp-skip').getBoundingClientRect(); return r.width > 0; }));
+  ok('mobile: money counter visible', await pg.isVisible('#sp-amt'));
   await pg.screenshot({ path: '/tmp/splash_mobile.png' }); await pg.close();
 
   // 5) reduced motion: still works, skip available

@@ -125,7 +125,7 @@ function analyze(): HTMLElement {
         h("span", { class: "mu" }, c.lines.map((l) => `${l.side === "debit" ? "من" : "إلى"} ${accName(l.accountCode)}`).join(" / "))))));
   }
   return h("section", {}, h("h2", {}, "محلل العمليات"),
-    h("p", { class: "mu" }, "تفسير قائم على قواعد صريحة وقابلة للفحص (ليس ذكاءً اصطناعيًا). لن يُرحَّل شيء قبل مراجعتك واعتمادك."),
+    h("p", { class: "mu" }, "تفسير قائم على قواعد صريحة وقابلة للفحص. لن يُرحَّل شيء قبل مراجعتك واعتمادك."),
     h("div", { class: "card" }, ta, h("div", { class: "row" }, h("label", {}, "السنة المالية", yr), h("label", {}, "المخزون", inv), run)), ...out);
 }
 function choose(p: Proposal): void {
@@ -225,13 +225,13 @@ function render(): void {
   root.replaceChildren(h("div", { class: "app" },
     h("nav", { "aria-label": "التنقل الرئيسي" }, h("button", { class: "brand", title: "عرض شاشة الترحيب", "aria-label": "الميزان — عرض شاشة الترحيب", onclick: () => startSplash(true) }, h("img", { src: "logo.svg", alt: "", width: "36", height: "36" }), "الميزان"),
       ...NAV.map(([k, t]) => h("button", { class: k === sec ? "on" : "", "aria-current": k === sec ? "page" : "false", onclick: () => go(k) }, t)),
-      h("p", { class: "credit mu" }, "صُنع بواسطة ", h("b", {}, CREATOR.nameAr), h("br"), `Created by ${CREATOR.nameEn}`)),
+      h("div", { class: "credit by", title: `${CREATOR.nameAr} — ${CREATOR.nameEn}` }, h("span", { class: "rmark", "aria-hidden": "true" }, CREATOR.initial), h("span", { class: "by-txt" }, h("span", { class: "handle" }, CREATOR.handle), h("small", {}, CREATOR.nameAr)))),
     h("main", {}, h("header", { class: "top" }, h("span", { id: "st", role: "status", class: "mu" }, prevStatus), h("label", {}, "العملية", sw),
       getActive(app).status !== "open" ? h("span", { class: "badge wa" }, getActive(app).status === "closed" ? "عملية مغلقة" : "عملية مؤرشفة") : null,
       h("button", { onclick: () => { const d = document.documentElement; d.dataset.theme = light ? "dark" : "light"; try { localStorage.setItem("mizan-theme", d.dataset.theme); } catch { /* ignore */ } render(); } }, light ? "الوضع الداكن" : "الوضع الفاتح")),
-      notice && sec !== "analyze" ? h("p", { class: "wa" }, notice) : null, view, h("p", { class: "print-credit" }, `الميزان — صُنع بواسطة ${CREATOR.nameAr} | Created by ${CREATOR.nameEn}`))));
+      notice && sec !== "analyze" ? h("p", { class: "wa" }, notice) : null, view, h("p", { class: "print-credit" }, `الميزان — ${CREATOR.handle} (${CREATOR.nameAr})`))));
 }
 
 try { const t = localStorage.getItem("mizan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch { /* ignore */ }
 startSplash();
-void restore().then(() => { render(); say(validateAppState(app).length ? "⚠ تحقق من البيانات" : "✔ جاهز"); });
+void restore().then(() => { render(); say(validateAppState(app).length ? "⚠ تحقق من البيانات" : ""); });

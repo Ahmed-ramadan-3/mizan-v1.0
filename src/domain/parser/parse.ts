@@ -16,7 +16,7 @@ export interface ParseContext {
 }
 
 export interface Proposal {
-  interpretation: "rule-based"; // never presented as AI
+  interpretation: "rule-based";
   ruleId: string; ruleLabel: string;
   date: string; amount: Money; currency: string;
   method: Method | null;
