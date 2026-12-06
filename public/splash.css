@@ -1,0 +1,46 @@
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:1rem;overflow:auto;color:#eef1ff;
+  background:radial-gradient(1200px 700px at 50% 20%,#1c2a5e 0%,#0b1020 60%);transition:opacity .6s ease,visibility .6s;
+  animation:splashFailSafe 0s linear 13s forwards}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash[hidden]{display:none}
+@keyframes splashFailSafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+.sp-card{display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center;max-width:560px;width:100%}
+#logo{width:min(56vw,260px);aspect-ratio:1;cursor:pointer;border-radius:50%;background:none;border:0;padding:0;filter:drop-shadow(0 12px 40px rgba(75,123,236,.45));
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#logo:hover{filter:drop-shadow(0 12px 50px rgba(255,200,90,.55))}
+#logo:focus-visible{outline:3px solid #ffcf70;outline-offset:6px}
+#logo svg{width:100%;height:100%;overflow:visible}
+.sp-g{fill:url(#sg)}.sp-k{fill:url(#sk)}.sp-s{stroke:#8ec5ff;stroke-width:2.5;fill:none;stroke-linecap:round}
+.beam,.pan{transform-box:view-box}
+.beam{transform-origin:120px 60px;animation:swing 4.2s .5s cubic-bezier(.4,0,.3,1) both}
+.pan.l{transform-origin:44px 60px}.pan.r{transform-origin:196px 60px}
+.pan{animation:swingC 4.2s .5s cubic-bezier(.4,0,.3,1) both}
+.live .beam{animation:none;transform:rotate(var(--a,0deg));transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
+.live .pan{animation:none;transform:rotate(calc(var(--a,0deg) * -1));transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
+.coin{animation:drop .7s cubic-bezier(.5,0,.9,.6) both}.coin.c1{animation-delay:.2s}.coin.c2{animation-delay:.45s}
+.piv{animation:glow 2.2s ease-in-out infinite}
+@keyframes swing{0%{transform:rotate(-20deg)}18%{transform:rotate(15deg)}36%{transform:rotate(-10deg)}54%{transform:rotate(6deg)}72%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+@keyframes swingC{0%{transform:rotate(20deg)}18%{transform:rotate(-15deg)}36%{transform:rotate(10deg)}54%{transform:rotate(-6deg)}72%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+@keyframes drop{0%{transform:translateY(-150px);opacity:0}15%{opacity:1}100%{transform:translateY(0);opacity:1}}
+@keyframes glow{50%{filter:drop-shadow(0 0 10px #ffcf70)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sp-h{font-size:clamp(2rem,7vw,3.2rem);margin:.2rem 0 0;font-weight:800;letter-spacing:.02em;animation:rise .8s .6s both}
+.sp-en{font-size:1rem;letter-spacing:.5em;color:#8ec5ff;animation:rise .8s .9s both}
+.sp-w{font-size:clamp(1.15rem,4vw,1.5rem);margin:.4rem 0 0;animation:rise .8s 1.3s both}
+.sp-sub{color:#aab4d8;margin:0;animation:rise .8s 1.6s both}
+.sp-by{margin-top:.6rem;padding:.6rem 1.1rem;border:1px solid rgba(255,207,112,.45);border-radius:999px;background:rgba(255,207,112,.08);animation:rise .8s 2s both}
+.sp-by b{color:#ffcf70;font-size:1.15em}.sp-by small{display:block;color:#aab4d8;letter-spacing:.08em}
+.sp-hint{min-height:1.6em;color:#cfe0ff;margin:.2rem 0;animation:rise .8s 2.4s both}
+.sp-bar{width:min(80vw,360px);height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:.4rem}
+.sp-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4b7bec,#ffcf70);transform-origin:right center;transform:scaleX(0);
+  animation:fill var(--dur,10s) linear forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+.sp-cd{color:#aab4d8;font-size:.95rem;margin:0}
+#sp-skip{margin-top:.3rem;background:rgba(255,255,255,.1);color:#eef1ff;border:1px solid rgba(255,255,255,.3)}
+.ring{animation:ring .7s ease-out}
+@keyframes ring{from{box-shadow:0 0 0 0 rgba(255,207,112,.7)}to{box-shadow:0 0 0 60px rgba(255,207,112,0)}}
+@media (prefers-reduced-motion:reduce){.beam,.pan,.coin,.piv,.sp-h,.sp-en,.sp-w,.sp-sub,.sp-by,.sp-hint{animation:none}.live .beam,.live .pan{transition:none}}
+.brand{display:flex;align-items:center;gap:.5rem;width:100%;background:none;border:0;padding:.2rem;font-size:1.25rem;font-weight:700;margin-bottom:.8rem}
+.brand img{width:36px;height:36px}
+.credit{font-size:.85rem;margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--bd)}
+.print-credit{display:none}@media print{.print-credit{display:block;text-align:center;margin-top:1rem;color:#444}}

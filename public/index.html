@@ -4,10 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>الميزان — Mizan</title>
+<meta name="author" content="Ahmed Ramadan — أحمد رمضان">
+<meta name="description" content="الميزان — Mizan: تطبيق محاسبي تعليمي. صُنع بواسطة أحمد رمضان.">
+<title>الميزان — Mizan | Ahmed Ramadan</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="splash.css">
 </head>
 <body>
+<div id="splash" role="dialog" aria-modal="true" aria-label="شاشة الترحيب بتطبيق الميزان">
+  <div class="sp-card">
+    <button id="logo" type="button" aria-label="شعار الميزان — اضغط ليوزن الميزان">
+      <svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ec5ff"/><stop offset="1" stop-color="#4b7bec"/></linearGradient>
+          <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f0a830"/></linearGradient>
+        </defs>
+        <rect class="sp-g" x="62" y="202" width="116" height="12" rx="6"/>
+        <rect class="sp-g" x="113" y="62" width="14" height="142" rx="4"/>
+        <g class="beam">
+          <rect class="sp-g" x="28" y="56" width="184" height="8" rx="4"/>
+          <g class="pan l">
+            <path class="sp-s" d="M44 64 16 132M44 64 72 132"/>
+            <path class="sp-g" d="M8 132H80C80 156 8 156 8 132Z"/>
+            <circle class="sp-k coin c1" cx="44" cy="123" r="8"/>
+          </g>
+          <g class="pan r">
+            <path class="sp-s" d="M196 64 168 132M196 64 224 132"/>
+            <path class="sp-g" d="M160 132H232C232 156 160 156 160 132Z"/>
+            <circle class="sp-k coin c2" cx="196" cy="123" r="8"/>
+          </g>
+        </g>
+        <circle class="sp-k piv" cx="120" cy="52" r="11"/>
+      </svg>
+    </button>
+    <h1 class="sp-h">الميزان</h1>
+    <div class="sp-en" dir="ltr">MIZAN</div>
+    <p class="sp-w">أهلًا بك في الميزان — Welcome</p>
+    <p class="sp-sub">منصتك التعليمية لتعلّم المحاسبة المالية خطوة بخطوة</p>
+    <div class="sp-by"><span>صُنع بواسطة <b>أحمد رمضان</b></span><small dir="ltr">Created by Ahmed Ramadan</small></div>
+    <p class="sp-hint" id="sp-hint" aria-live="polite">اضغط على الميزان وجرّب</p>
+    <div class="sp-bar" aria-hidden="true"><i id="sp-fill"></i></div>
+    <p class="sp-cd" id="sp-cd" role="status">يبدأ التطبيق خلال 10 ثوانٍ</p>
+    <button id="sp-skip" type="button">تخطّي والدخول الآن</button>
+  </div>
+</div>
 <div id="root"></div>
 <noscript>يتطلب التطبيق تفعيل JavaScript.</noscript>
 <script type="module" src="js/ui/app.js"></script>

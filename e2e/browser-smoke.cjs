@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--no-sandbox'] });
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); await ctx.addInitScript(() => sessionStorage.setItem('mizan-splash-seen', '1'));
   const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', e => errs.push('PAGEERR ' + e)); pg.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
   pg.on('dialog', d => d.accept(d.type() === 'prompt' ? '2026-12-31' : undefined));

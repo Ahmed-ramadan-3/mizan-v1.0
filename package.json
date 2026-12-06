@@ -9,11 +9,12 @@
     "typecheck": "tsc -p . --noEmit",
     "build": "tsc -p .",
     "test": "tsc -p . && node --test \"dist/tests/*.test.js\"",
-    "test:e2e": "node e2e/browser-smoke.cjs",
+    "test:e2e": "node e2e/browser-smoke.cjs && node e2e/splash.cjs",
     "build:all": "tsc -p tsconfig.web.json && tsc -p ."
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.6.0"
-  }
+  },
+  "author": "Ahmed Ramadan"
 }

@@ -9,6 +9,8 @@ const accName = (code: string): string => ws.accounts.find((a) => a.code === cod
 import { journalView, ledgerView, trialView } from "./journal.js";
 import { backupView, dashView, opsView } from "./ops.js";
 import { calcView, helpView, rulesView, tutorView } from "./tools.js";
+import { CREATOR } from "./brand.js";
+import { startSplash } from "./splash.js";
 
 type Sec = "dash" | "ops" | "analyze" | "journal" | "ledger" | "trial" | "chart" | "reports" | "rules" | "tutor" | "calc" | "backup" | "help";
 const NAV: [Sec, string][] = [["dash", "نظرة عامة"], ["ops", "العمليات"], ["analyze", "محلل العمليات"], ["journal", "دفتر اليومية"], ["ledger", "دفتر الأستاذ"],
@@ -221,13 +223,15 @@ function render(): void {
   const sw = h("select", { "aria-label": "العملية الحالية", onchange: () => { setApp({ ...app, activeId: sw.value }); render(); } }, ...app.operations.map((o) => h("option", { value: o.id }, o.title)));
   sw.value = app.activeId;
   root.replaceChildren(h("div", { class: "app" },
-    h("nav", { "aria-label": "التنقل الرئيسي" }, h("h1", {}, "الميزان — Mizan"),
-      ...NAV.map(([k, t]) => h("button", { class: k === sec ? "on" : "", "aria-current": k === sec ? "page" : "false", onclick: () => go(k) }, t))),
+    h("nav", { "aria-label": "التنقل الرئيسي" }, h("button", { class: "brand", title: "عرض شاشة الترحيب", "aria-label": "الميزان — عرض شاشة الترحيب", onclick: () => startSplash(true) }, h("img", { src: "logo.svg", alt: "", width: "36", height: "36" }), "الميزان"),
+      ...NAV.map(([k, t]) => h("button", { class: k === sec ? "on" : "", "aria-current": k === sec ? "page" : "false", onclick: () => go(k) }, t)),
+      h("p", { class: "credit mu" }, "صُنع بواسطة ", h("b", {}, CREATOR.nameAr), h("br"), `Created by ${CREATOR.nameEn}`)),
     h("main", {}, h("header", { class: "top" }, h("span", { id: "st", role: "status", class: "mu" }, prevStatus), h("label", {}, "العملية", sw),
       getActive(app).status !== "open" ? h("span", { class: "badge wa" }, getActive(app).status === "closed" ? "عملية مغلقة" : "عملية مؤرشفة") : null,
       h("button", { onclick: () => { const d = document.documentElement; d.dataset.theme = light ? "dark" : "light"; try { localStorage.setItem("mizan-theme", d.dataset.theme); } catch { /* ignore */ } render(); } }, light ? "الوضع الداكن" : "الوضع الفاتح")),
-      notice && sec !== "analyze" ? h("p", { class: "wa" }, notice) : null, view)));
+      notice && sec !== "analyze" ? h("p", { class: "wa" }, notice) : null, view, h("p", { class: "print-credit" }, `الميزان — صُنع بواسطة ${CREATOR.nameAr} | Created by ${CREATOR.nameEn}`))));
 }
 
 try { const t = localStorage.getItem("mizan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch { /* ignore */ }
+startSplash();
 void restore().then(() => { render(); say(validateAppState(app).length ? "⚠ تحقق من البيانات" : "✔ جاهز"); });
