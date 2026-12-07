@@ -1,23 +1,9 @@
-ملفات معدّلة (استبدل بها نظيراتها بنفس المسار):
-  • ACCOUNTING_RULES.md
-  • README.md
-  • TEST_REPORT.md
-  • docs/screenshots/splash_desktop.png
-  • docs/screenshots/splash_mobile.png
-  • e2e/splash.cjs
-  • package.json
-  • public/index.html
-  • public/js/ui/app.js
-  • public/js/ui/brand.js
-  • public/js/ui/splash.js
-  • public/splash.css
-  • src/domain/parser/parse.ts
-  • src/ui/app.ts
-  • src/ui/brand.ts
-  • src/ui/splash.ts
+ملفات جديدة / معدّلة (انسخها فوق المشروع بنفس المسارات):
+  • README.md                 ← معدّل (استبدل القديم)
+  • assets/banner.svg         ← جديد
+  • assets/divider.svg        ← جديد
+  • assets/creator.svg        ← جديد
+  • assets/flow.svg           ← جديد
 
-ملفات جديدة (أضفها):
-  • docs/screenshots/splash_done.png
-
-بعد النسخ نفّذ:  npm run build:web   (الملفات المترجمة داخل public/js مرفقة أصلًا)
-ثم افتح public عبر سيرفر محلي.
+الصور المستخدمة في README موجودة أصلًا في docs/screenshots/ من التعديلات السابقة.
+بعد الرفع على GitHub: الرسوم المتحركة (SVG) والشارات تظهر تلقائيًا.

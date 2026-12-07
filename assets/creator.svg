@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 150" width="650" height="150" role="img" aria-label="Freelancer _ A7hmed — أحمد رمضان">
+<defs>
+ <linearGradient id="bd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="650" y2="0"><stop offset="0" stop-color="#ffd36b"/><stop offset=".5" stop-color="#4b7bec"/><stop offset="1" stop-color="#ff8a3d"/>
+  <animateTransform attributeName="gradientTransform" type="translate" values="-650 0;650 0" dur="5s" repeatCount="indefinite"/></linearGradient>
+ <linearGradient id="sh" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffd36b"/><stop offset=".6" stop-color="#8ec5ff"/><stop offset="1" stop-color="#fff"/>
+  <animateTransform attributeName="gradientTransform" type="translate" values="0 0;420 0" dur="3.2s" repeatCount="indefinite"/></linearGradient>
+ <radialGradient id="rg" cx=".35" cy=".3"><stop offset="0" stop-color="#fff1bf"/><stop offset=".55" stop-color="#f4b73c"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient>
+ <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<rect x="4" y="14" width="642" height="122" rx="61" fill="#0d1330" stroke="url(#bd)" stroke-width="3"/>
+<circle cx="83" cy="75" r="40" fill="#ffb93f" opacity=".5" filter="url(#gl)"><animate attributeName="opacity" values=".3;.7;.3" dur="2.4s" repeatCount="indefinite"/></circle>
+<circle cx="83" cy="75" r="47" fill="none" stroke="#ffd36b" stroke-width="3" stroke-dasharray="60 236" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 83 75;360 83 75" dur="2.4s" repeatCount="indefinite"/></circle>
+<circle cx="83" cy="75" r="37" fill="url(#rg)"/>
+<text x="83" y="90" text-anchor="middle" font-size="46" font-weight="900" fill="#2a1a00" font-family="'Segoe UI','Noto Naskh Arabic','Noto Sans Arabic',Tahoma,system-ui,sans-serif">R<animateTransform attributeName="transform" type="scale" additive="sum" values="1;1.06;1" dur="2.4s" repeatCount="indefinite"/></text>
+<text x="150" y="76" font-size="43" font-weight="800" fill="url(#sh)" font-family="'Segoe UI','Noto Naskh Arabic','Noto Sans Arabic',Tahoma,system-ui,sans-serif" direction="ltr">Freelancer _ A7hmed</text>
+<text x="152" y="110" font-size="20" fill="#aab4d8" font-family="'Segoe UI','Noto Naskh Arabic','Noto Sans Arabic',Tahoma,system-ui,sans-serif" direction="ltr">أحمد رمضان · Ahmed Ramadan</text>
+</svg>
